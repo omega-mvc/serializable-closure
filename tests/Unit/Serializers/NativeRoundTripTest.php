@@ -68,7 +68,10 @@ final class NativeRoundTripTest extends TestCase
         $holder->callback = fn (): int => 11;
 
         $closure = function () use ($holder): int {
-            return ($holder->callback)();
+            /** @var \Closure(): int $callback */
+            $callback = $holder->callback;
+
+            return $callback();
         };
 
         $restored = \Tests\Fixtures\RoundTrip::closure(serialize(new SerializableClosure($closure)));
@@ -83,6 +86,7 @@ final class NativeRoundTripTest extends TestCase
 
         $closure = function () use ($holder) {
             // After the round trip the deferred binding stores the raw closure.
+            /** @var \Closure(): int $wrapped */
             $wrapped = $holder->payload;
 
             return $wrapped();
